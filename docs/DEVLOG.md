@@ -140,3 +140,48 @@
 ### Not yet tested
 - **Not yet run on a Quest 3.** Room-scale walking, the real tracking-origin height, how far the arc reaches, comfort, and whether `IsPressed` presses feel right on device are unverified.
 - Physical walking with the headset can still pass through walls and the forklift; only stick movement and teleport respect the body capsule.
+
+## 2026-11-24 — Pallet (early Sprint 5 prototype)
+
+### Built
+- Noy's pallet model (`Assets/Art/Pallete.fbx`), made into `Assets/_Project/Prefabs/Warehouse/Pallet.prefab` by `WarehouseSceneBuilder`: a 60 kg rigidbody with its pivot at the bottom center.
+- Collision is five box colliders measured from the mesh: the bottom boards, the top boards and three stringers. The two fork pockets stay open (0.86 m wide, 0.117 m high, 0.037 m off the floor). A moving rigidbody can't use the pallet's concave mesh.
+- New menu `VRConTrain > Add Pallet Load` adds a pallet with one box on it at (-14, 2), straight ahead of the forklift past the end of the cone lane, with the pockets facing the forklift. It changes nothing else in the scene. Running it again puts the load back where it started. `Setup Warehouse Environment` also builds it.
+- `MastController._minLift` changed from -0.55 to -0.51 m, so the fully lowered tines line up with the pockets of a pallet on the floor.
+
+### Problems and fixes
+| Problem | Cause | Fix |
+|---|---|---|
+| The FBX's only object became the model's root, so the prefab helper couldn't treat it as a part | Unity makes a single-object FBX its own root | The builder wraps the model in an empty parent first, keeping its import scale, rotation and offset |
+| Loads looked like they shook on the forks while driving | The forklift's rigidbody is interpolated and the loads' weren't | Boxes and the pallet now use `RigidbodyInterpolation.Interpolate` |
+
+### Test results
+- Noy checked in the Editor that the forks enter the pockets and that the pallet can be lifted and carried using physics alone (commit "Dah boleh guna pallete"). No measured results were recorded.
+
+### Not yet tested
+- **Not yet run on a Quest 3.**
+- Carrying the load by friction alone is likely to jitter or slide. `LoadAttachment` (attach the load to the carriage, flag a dropped load, §6.4) is on hold for now.
+
+## 2026-12-09 — Start-up main menu (early Sprint 1, work in progress)
+
+### Built
+- `SampleScene` (the warehouse with the forklift) is now treated as the **Assessment** module for the time being.
+- `SceneLoadButton` (new `VRConTrain.UI` assembly): loads a scene by name in place of the current one, ignoring repeat clicks while it loads. It's a stopgap until `SceneLoader` (additive loading with a fade, §6.1) and the Bootstrap scene exist.
+- `MainMenuSceneBuilder`, menu `VRConTrain > Create Main Menu Scene`: creates `Assets/_Project/Scenes/MainMenu.unity` with:
+  - the starter XR rig, a floor, a directional light, and an EventSystem with `XRUIInputModule`;
+  - a world-space canvas (`TrackedDeviceGraphicRaycaster`, 0.8 × 0.9 m, 1.5 m ahead at a height of 1.5 m) with the title "VR-ConTrain" and four buttons: Profile, Training Modules, Pre-Inspection Module and Assessment.
+- **Assessment** loads `SampleScene`. The other three buttons have no OnClick yet, so their features can be added later.
+- The builder makes MainMenu the first scene in the build (so the Quest app starts on it), with SampleScene second. It asks before replacing an existing MainMenu scene.
+- `VRConTrain.Editor.asmdef` now references `VRConTrain.UI` and `UnityEngine.UI`.
+
+### Not yet tested
+- Compiles with 0 errors and 0 warnings: `VRConTrain.UI.dll` and `VRConTrain.Editor.dll` were rebuilt with nothing in Editor.log. **The menu item hasn't been run, so the scene doesn't exist yet.**
+- Next on the desktop:
+  1. Run the menu item.
+  2. In Play mode through Quest Link, point at Assessment and pull the trigger; SampleScene should load.
+  3. Build to the Quest and check that the app starts on the menu.
+
+### Known limits
+- No way back to the menu from SampleScene yet.
+- No fade, so the view freezes briefly while the scene changes.
+- The Trainee Profile features (§3.1) aren't started: `SessionManager`, `IDataService` and trainee CRUD.

@@ -5,6 +5,8 @@
         "VRConTrain.Forklift",
         "VRConTrain.Interaction",
         "VRConTrain.Training",
+        "VRConTrain.UI",
+        "UnityEngine.UI",
         "Unity.XR.Interaction.Toolkit",
         "Unity.XR.CoreUtils",
         "Unity.InputSystem",
