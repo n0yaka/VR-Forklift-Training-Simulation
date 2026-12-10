@@ -1,6 +1,9 @@
 {
     "name": "VRConTrain.UI",
     "rootNamespace": "VRConTrain.UI",
-    "references": [],
+    "references": [
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
     "autoReferenced": true
 }

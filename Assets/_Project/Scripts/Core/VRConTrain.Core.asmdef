@@ -1,0 +1,6 @@
+{
+    "name": "VRConTrain.Core",
+    "rootNamespace": "VRConTrain.Core",
+    "references": [ "VRConTrain.Data" ],
+    "autoReferenced": true
+}

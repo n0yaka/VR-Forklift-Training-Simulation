@@ -18,6 +18,35 @@
 | Methodology | Hybrid Agile–Waterfall: design is fixed; build in short sprints with a working build at the end of each |
 | Scope | **4 modules only** (§2). Noy will announce future modules — do not build ahead of them. |
 
+### Current status (10 Dec 2026)
+
+When updating, replace this section rather than adding to it. Full history and test results: `docs/DEVLOG.md`.
+
+**Works now**
+- `Assets/_Project/Scenes/MainMenu.unity` (first scene in the build): main menu and Trainee Profile (create, list, open), from Noy's Figma pictures in `Reference Pics/`. Tested in the Editor; **this version hasn't been tried in the headset**.
+- `Assets/Scenes/SampleScene.unity`: warehouse, drivable forklift with cab levers, walking/teleport, one pallet with a box. Stands in for Assessment for now.
+- EditMode tests: 59/59 passed.
+
+**Waiting on Noy**
+1. Test the menu and Trainee Profile in the headset: small text on the profile page, reach to the keyboard.
+2. Export the plain blueprint background (no buttons or text) into `Reference Pics/`. About 14% of `Blueprint.png` is guessed.
+
+**Suggested next (ask Noy first)**
+1. Finish the hub: Assessment only starts with a trainee selected (§3.1), and a way back to the menu from SampleScene.
+2. Report cards and history (§4), so the profile page shows real results instead of "None yet".
+
+**Not built:** Training and Pre-Inspection (their menu buttons do nothing), report cards, history, delete profile, settings, real trainee photos, PIN (Noy wants it, but later).
+
+**Known problems**
+- The pallet (2 × 2 m) is too big for the racks.
+- Entering a pallet 3 cm off center pushes it away. `LoadAttachment` (§6.4) is on hold.
+- SampleScene's fog hides most of the hall beyond about 20 m; Noy hasn't decided whether to keep it.
+
+**Working notes**
+- UI look: Noy designs it in Figma, Claude builds it, Noy adjusts `Assets/_Project/Prefabs/UI/MainMenuUI.prefab` by hand. Don't regenerate that prefab.
+- No Unity MCP. Claude drives the open Editor with the `unity` command line (Unity Pipeline package). After editing a script, recompile and wait before entering Play mode, or Unity reloads mid-test and gives false errors.
+- The PC with the project in `C:\UNITY\` has no Android Build Support, so it can't build a Quest APK. Use Quest Link there.
+
 ---
 
 ## 2. Scope
@@ -213,7 +242,7 @@ Built automatically by `ReportCardBuilder` at the end of every inspection, train
 
 | Table | Columns |
 |---|---|
-| `Trainee` | TraineeId (PK), DisplayName, StaffId, CreatedAt, LastActiveAt |
+| `Trainee` | TraineeId (PK), DisplayName, StaffId, DateOfBirth, Site, Role, CreatedAt, LastActiveAt |
 | `ReportCard` | ReportId (PK), TraineeId (FK), ModuleType, ContentId, StartedAt, CompletedAt, DurationSec, Score, MaxScore, Passed, Band, DetailJson |
 
 `DetailJson` = serialized `ReportDetail` (tasks[], violations[], inspectionItems[], remarks).
@@ -367,6 +396,7 @@ docs/
 8. After each completed feature, append to `docs/DEVLOG.md`: date, sprint, what was built, problems hit, how they were fixed, test results. This feeds the FYP2 report's Implementation and Testing chapters.
 9. Noy is comfortable with Unity, C# and Blender: keep Editor instructions concise, no beginner tutorials.
 10. If a decision in §12 is still open, **ask** instead of assuming.
+11. **Noy does all git work.** Never commit, push or pull, and don't offer to. Read-only commands (`git status`, `git diff`) are fine.
 
 **Definition of Done (per feature):** compiles with no new warnings · works in the XR simulator · tested on Quest 3 when it touches XR/physics/performance · data persists across app restarts (if applicable) · tests pass · DEVLOG updated.
 
@@ -397,7 +427,7 @@ The forklift controller (Sprint 2–3) is the biggest technical risk, so it come
 | Forklift type: IC/LPG or electric counterbalance? | IC/LPG counterbalance |
 | Number and content of training levels | 6 levels as in §3.3 |
 | Persistence backend | JSON first, SQLite target |
-| Profile security (none vs 4-digit PIN) | None |
+| Profile security (none vs 4-digit PIN) | None for now; Noy wants a PIN later |
 | Should the assessment start with a short inspection? | No |
 | Pass mark and deduction values | As in §3.4 |
 | Assessment unlock rule | After all training levels passed; demo-mode toggle unlocks all |

@@ -153,14 +153,38 @@
 | Problem | Cause | Fix |
 |---|---|---|
 | The FBX's only object became the model's root, so the prefab helper couldn't treat it as a part | Unity makes a single-object FBX its own root | The builder wraps the model in an empty parent first, keeping its import scale, rotation and offset |
-| Loads looked like they shook on the forks while driving | The forklift's rigidbody is interpolated and the loads' weren't | Boxes and the pallet now use `RigidbodyInterpolation.Interpolate` |
+| Loads looked like they shook on the forks while driving (found by Noy in testing) | Only visual: the forklift's rigidbody is interpolated and the loads' weren't, so they were drawn in 50 Hz steps against it. In physics the pallet moved less than 1 mm on the forks while driving | Boxes and the pallet now use `RigidbodyInterpolation.Interpolate` |
+| Forks lowered all the way hit the pallet's bottom boards and pushed it away | The lowest tine position (2 cm off the floor) was below the pockets | Lowest lift is now -0.51 m, so the tines stop about 6 cm off the floor (Noy's decision) |
 
 ### Test results
-- Noy checked in the Editor that the forks enter the pockets and that the pallet can be lifted and carried using physics alone (commit "Dah boleh guna pallete"). No measured results were recorded.
+Noy checked in the Editor that the forks enter the pockets and that the pallet can be lifted and carried using physics alone (commit "Dah boleh guna pallete").
+
+Measured in Editor Play mode, with driver input set from script, no headset, at about 900 fps. The load is the 60 kg pallet with the 30 kg box on it.
+
+| Test | Result |
+|---|---|
+| Lift, centered | Tines went in without moving the pallet. Pallet and box rose 0.47 m together, at most 0.13° off level, and held still for 5 s |
+| Full height | Held with the pallet's base at 1.36 m. Over the full lift and lower, the pallet crept about 3 cm forward on the forks |
+| Tilt back 5°, reverse 4 m at 1 m/s, level, set down, back out | The box didn't move on the pallet, and backing out dragged the pallet 0.000 m |
+| Full reverse (5 km/h), then full brake, load low, no tilt | Neither the pallet nor the box moved |
+| Forward at 8 km/h, then hard brake, tilted back 4° | The pallet slid 1 mm |
+| Forks fully lowered, old limit (-0.55 m) | Failed: the tines hit the bottom boards and pushed the pallet about 1.4 m |
+| Forks fully lowered, new limit (-0.51 m) | The tines went in without moving the pallet, and the full lift, carry, set down and back out cycle worked |
+| 3 cm off center | Failed: an inner tine hit the center stringer and pushed the pallet about 1.4 m. Lifting then tipped it up to 10° and it dropped back |
+
+Largest frame-to-frame shake of the pallet against the forks, as drawn:
+
+| Phase | Before interpolation | After |
+|---|---|---|
+| Driving and gentle weaving, up to 8 km/h | 48 mm | 0.04 mm |
+| Lifting while parked | 7.3 mm | 0.9 mm |
+
+EditMode: 55/55 passed.
 
 ### Not yet tested
-- **Not yet run on a Quest 3.**
-- Carrying the load by friction alone is likely to jitter or slide. `LoadAttachment` (attach the load to the carriage, flag a dropped load, §6.4) is on hold for now.
+- **Not yet run on a Quest 3**, and the measured runs didn't use the real cab levers or steering wheel.
+- Tight turns with the load (only gentle weaving was tested) and stacking on racks.
+- `LoadAttachment` (attach the load to the carriage, flag a dropped load, §6.4) is on hold for now.
 
 ## 2026-12-09 — Start-up main menu (early Sprint 1, work in progress)
 
@@ -185,3 +209,43 @@
 - No way back to the menu from SampleScene yet.
 - No fade, so the view freezes briefly while the scene changes.
 - The Trainee Profile features (§3.1) aren't started: `SessionManager`, `IDataService` and trainee CRUD.
+
+## 2026-12-10 — Main menu scene created (early Sprint 1, work in progress)
+
+### Built
+- Ran `VRConTrain > Create Main Menu Scene`: `Assets/_Project/Scenes/MainMenu.unity` now exists and is the first scene in the build, with `SampleScene` second.
+
+### Test results (Editor Play mode, no headset)
+- A ray from hand height to the middle of each of the four buttons hits that button.
+- Clicking Assessment (click sent from script) loads `SampleScene`, with the forklift and one XR rig. No console errors.
+- Both controllers' pointers have far casting and UI interaction turned on.
+- Noy tested the menu on the Quest 3 and it works.
+
+## 2026-12-10 — Trainee profile and restyled menu (Sprint 1)
+
+### Built
+- `MainMenuUI.prefab` (`Assets/_Project/Prefabs/UI/`), made from Noy's Figma pictures in `Reference Pics/`: the main menu, trainee picker, new-trainee form and profile page. It's 1294 × 992 px, twice the Figma size, and 1 px = 1 mm in VR. Text is Inter (a Google font), already in the project from the VR template.
+- Not in the Figma pictures, so added to make it usable: the new-trainee form, and the Back, New Trainee and Create buttons.
+- The blueprint background (`Blueprint.png`) was rebuilt from the uncovered parts of the pictures. About 14% was hidden behind buttons and text in all of them, so it's filled in from its surroundings.
+- `IDataService` and `JsonDataService` (new `VRConTrain.Data` assembly): trainees are saved in `trainees.json` on the device. A damaged file is kept as a copy instead of being overwritten.
+- `SessionManager.CurrentTrainee` (new `VRConTrain.Core` assembly): the trainee who is logged in, kept across scenes.
+- `TraineeProfileUI` and `TraineeCard` (new `VRConTrain.Profile` assembly): switch screens, list, create and open trainees. `ButtonHighlight` does the blue/yellow hover look.
+- Imported XRI's Spatial Keyboard sample for typing.
+- `MainMenuSceneBuilder` now just places the prefab, so hand edits to the prefab are kept when the scene is rebuilt.
+- `Trainee` has three fields beyond §5, taken from the design: date of birth, site and role.
+
+### Problems and fixes
+- The first Play mode test failed with null references. Cause: a script changed just beforehand, so Unity reloaded scripts during Play. Recompiling first fixed it.
+
+### Test results (Editor Play mode, no headset)
+- Rays from hand height hit every menu button; hover turns the button blue with yellow text.
+- Full flow passed: Profile → New Trainee → typed an ID and a name on the VR keyboard with rays → Create → profile shows both → Back → the card is listed. Create without a name shows "Enter a name first."
+- With 7 trainees the list scrolls, and the last card opens the right profile. All 7 were still there after restarting Play mode.
+- Assessment still loads `SampleScene`, and the trainee stays logged in.
+- EditMode tests: 59/59 passed, 4 of them new (`JsonDataServiceTests`).
+- **Not tested on the Quest 3.** Android Build Support isn't installed on this PC, so an Android build wasn't tried.
+
+### Known limits
+- The profile's results panel is fixed text ("None yet") until report cards exist. Photos are grey placeholders.
+- Not built yet: history, deleting a profile, settings (§3.1), and a PIN (planned for later).
+- Assessment can still be started without choosing a trainee (§3.1 says it shouldn't).

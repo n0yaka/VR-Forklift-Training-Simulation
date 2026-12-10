@@ -1,0 +1,11 @@
+{
+    "name": "VRConTrain.Profile",
+    "rootNamespace": "VRConTrain.Profile",
+    "references": [
+        "VRConTrain.Core",
+        "VRConTrain.Data",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "autoReferenced": true
+}
