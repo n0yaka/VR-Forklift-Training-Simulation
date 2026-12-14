@@ -300,6 +300,7 @@ EditMode: 55/55 passed.
 ### Problems and fixes
 | Problem | Cause | Fix |
 |---|---|---|
+| Noy's test: the Steering Controls and Mast Controls buttons did nothing | The script added `Modules.unity` to the build scenes only in the open Editor's memory. Unity hadn't written `ProjectSettings/EditorBuildSettings.asset` yet, so the commit didn't include it, and anywhere else the scene couldn't be loaded. The Play-mode test ran in that same Editor, so it passed | Saved with `AssetDatabase.SaveAssets()`; the file now lists MainMenu, SampleScene and Modules. Scripts that change project settings must save them and check the file on disk |
 | Warning "multiple active and enabled XR Interaction Manager components" after loading Modules from the menu | XRI creates its own manager in the menu and keeps it across scenes; Modules has its own too | Checked that every hand, the steering wheel and the levers all use the same (kept) manager, so grabbing still works. The scene's manager just sits unused. Left as is |
 
 ### Test results (Editor Play mode, Windows build target, no headset)
