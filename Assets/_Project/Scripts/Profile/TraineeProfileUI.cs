@@ -19,6 +19,8 @@ namespace VRConTrain.Profile
         [SerializeField] private GameObject _selectTrainee;
         [SerializeField] private GameObject _newTrainee;
         [SerializeField] private GameObject _profilePage;
+        [Tooltip("Temporary training module picker, until Noy's design is ready.")]
+        [SerializeField] private GameObject _trainingPicker;
 
         [Header("Select Trainee")]
         [Tooltip("Hidden card that is copied for each trainee.")]
@@ -44,6 +46,9 @@ namespace VRConTrain.Profile
 
         /// <summary>Shows the main menu.</summary>
         public void ShowMainMenu() => Show(_mainMenu);
+
+        /// <summary>Shows the training module picker.</summary>
+        public void ShowTrainingPicker() => Show(_trainingPicker);
 
         /// <summary>Shows the trainee picker, with a card for every saved trainee.</summary>
         public void ShowSelectTrainee()
@@ -146,6 +151,7 @@ namespace VRConTrain.Profile
             _selectTrainee.SetActive(screen == _selectTrainee);
             _newTrainee.SetActive(screen == _newTrainee);
             _profilePage.SetActive(screen == _profilePage);
+            _trainingPicker.SetActive(screen == _trainingPicker);
         }
 
         private static string Now() => DateTime.UtcNow.ToString("o");

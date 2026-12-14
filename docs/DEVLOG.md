@@ -267,3 +267,46 @@ EditMode: 55/55 passed.
 
 ### Not yet tested
 - No Play-mode or headset run of the template or of SampleScene with the prefab, because of the crash above.
+
+## 2026-12-14 — One scene for the modules: first two training areas (Sprint 4 setup)
+
+### Built
+- Noy decided to put the modules in **one scene** instead of one scene per level. Each module gets its own warehouse and forklift, far from the others, and only the chosen one is switched on. This replaces the per-level scenes above (`_TrainingTemplate.unity` is no longer needed).
+- `Warehouse Building.prefab` (`Prefabs/Warehouse/`): the empty warehouse shell from SampleScene, with its mesh collider and the solid blocks behind the floor and walls. No racks, boxes or cones.
+- Two area prefabs in `Prefabs/Training/`, each holding the warehouse shell and `Forklift + Player`, with the forklift at (-14, 0, -17) like SampleScene:
+  - `Training - Steering Controls`
+  - `Training - Mast Controls`
+- `Assets/_Project/Scenes/Modules.unity`, copied from Noy's template (light and XR Interaction Manager): Steering at the origin and switched on; Mast at x = 100 and switched off. Not in the build yet, as no menu button leads to it.
+- Built with a one-off Editor script; nothing in SampleScene changed.
+
+### Test results (Editor Play mode, Windows build target, no headset)
+- Start: one camera (Steering's rig), forklift on all 4 wheels and level, XRI input and the ForkliftControls `Player` map on. No errors.
+- Switching areas while playing (Steering off, then Mast on): Mast's camera took over, its forklift was on all 4 wheels and level, and the same input maps were on. No errors.
+- No crash entering Play mode. The only warnings were the usual OpenXR audio-driver ones with no headset.
+
+### Not yet tested
+- On the Quest 3 or through Quest Link. Getting in and driving after an area switch wasn't tried, only that everything switched on.
+- No menu button or script switches areas yet; that was done from a test script.
+
+## 2026-12-14 — Training picker and back to menu (Sprint 4 setup)
+
+### Built
+- Main menu → **Training Modules** now opens a temporary picker screen in `MainMenuUI.prefab` (Training Picker): Steering Controls, Mast Controls and Back, in the menu's button style. Noy will design the real screen.
+- `SceneLoadButton` has a new `_moduleArea` field. The picker buttons load `Modules` and set `SessionManager.ModuleArea` to the chosen area.
+- `ModuleAreaSwitcher` (Core), on the new `Module Area Switcher` object in `Modules.unity`: on load it switches on the chosen area (the first if none was chosen) and switches the others off first.
+- `Back To Menu Panel.prefab` (Prefabs/UI): a small blueprint panel with a **Back to Main Menu** button, in both training areas, about 0.5 m front-left of where the player starts, tilted like a lectern. The forklift player's far pointer is off (the right trigger aims the teleport), so it's pressed by touching it with the controller (poke).
+- `Modules.unity` added to the build scenes, after MainMenu and SampleScene.
+
+### Problems and fixes
+| Problem | Cause | Fix |
+|---|---|---|
+| Warning "multiple active and enabled XR Interaction Manager components" after loading Modules from the menu | XRI creates its own manager in the menu and keeps it across scenes; Modules has its own too | Checked that every hand, the steering wheel and the levers all use the same (kept) manager, so grabbing still works. The scene's manager just sits unused. Left as is |
+
+### Test results (Editor Play mode, Windows build target, no headset)
+- Clicks sent along rays, like the earlier menu tests: Training Modules opens the picker, Back returns to the main menu.
+- Mast Controls → Modules loaded with only the mast area on, its camera active, forklift on all 4 wheels, XRI input and the forklift `Player` controls on. The back panel button (clicked along a ray from the head) returned to the main menu. Steering Controls then opened only the steering area, and its back button worked too.
+- EditMode tests: 59/59 passed.
+
+### Not yet tested
+- Pressing the back panel by touch (poke). The controllers aren't tracked without a headset, so their poke interactors are off in the Editor.
+- On the Quest 3 or through Quest Link.

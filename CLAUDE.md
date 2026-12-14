@@ -258,7 +258,7 @@ Built automatically by `ReportCardBuilder` at the end of every inspection, train
 | `00_Bootstrap` | Persistent: XR Origin rig, `SessionManager`, `IDataService`, `SceneLoader`, `AudioManager`, event channels |
 | `10_Hub` | Trainee Profile UI, module launcher, settings |
 | `20_Inspection` | Inspection depot + inspectable forklift |
-| `3x_L<n>_<Name>` (in `Scenes/Training/`) | One scene per training level, laid out by Noy. Each is a copy of `_TrainingTemplate.unity` and holds the shared `Forklift + Player` prefab |
+| `Modules` (`Scenes/Modules.unity`) | Noy's choice: modules share **one scene**. Each module is an area prefab (`Prefabs/Training/`) with its own warehouse and `Forklift + Player`, 100 m apart. Only the chosen area is switched on, so there is one player at a time; switch the old area off before the new one on (both forklifts share the same input actions). Built so far: Training - Steering Controls, Training - Mast Controls |
 | `40_Assessment_<Name>` | One scene per assessment scenario |
 
 - Bootstrap stays loaded; content scenes load **additively** with a fade.

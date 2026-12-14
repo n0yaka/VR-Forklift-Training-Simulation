@@ -9,5 +9,8 @@ namespace VRConTrain.Core
 
         /// <summary>The active trainee, or null if none has been picked yet.</summary>
         public static Trainee CurrentTrainee { get; set; }
+
+        /// <summary>Name of the module area to open in the Modules scene, or null for its first area.</summary>
+        public static string ModuleArea { get; set; }
     }
 }
