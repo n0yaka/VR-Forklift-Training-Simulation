@@ -249,3 +249,21 @@ EditMode: 55/55 passed.
 - The profile's results panel is fixed text ("None yet") until report cards exist. Photos are grey placeholders.
 - Not built yet: history, deleting a profile, settings (§3.1), and a PIN (planned for later).
 - Assessment can still be started without choosing a trainee (§3.1 says it shouldn't).
+
+## 2026-12-14 — Training level template (Sprint 4 setup)
+
+### Built
+- Noy chose **one scene per training level**, each laid out by hand with Noy's models. This replaces the single `30_TrainingYard` scene in CLAUDE.md §6.1.
+- `Assets/_Project/Prefabs/Forklift + Player.prefab` holds the configured forklift and the XR rig. Its pivot is on the forklift, so placing the prefab places the forklift, with the player standing beside it.
+  - It was made from SampleScene's forklift and rig. SampleScene now uses the prefab at the same spot, (-14, 0, -17).
+  - All project script references (boarding → rig, seat recenter → rig, input, mast, levers) are kept inside the prefab; none were empty after saving.
+- `Assets/_Project/Scenes/Training/_TrainingTemplate.unity` holds a directional light, a 50 × 50 m floor (the checker `Ground` material), an XR Interaction Manager and the prefab at the origin. New levels are copies of it (Ctrl+D), named e.g. `30_L1_CabControls`.
+
+### Problems
+| Problem | Cause | Status |
+|---|---|---|
+| Noy's `Forklift.fbx` has scale 100 on each part, with the meshes and child positions 100× smaller | Blender's default FBX export (Apply Scalings: All Local) | It looks right, but the mast lift speed and lever hinge points are in the parent's units, so they would be 100× off. A re-export with Unity's own `.blend` settings (`apply_scale_options='FBX_SCALE_ALL'`) gives scale 1. `Forklift.fbx` was re-exported that way from `Forklift.blend`; it gets reimported when the Editor next opens. The prefab still uses `Forklift.blend` |
+| The Editor crashed (heap corruption, 0xc0000374) on entering Play mode in the template | It came right after `DllNotFoundException: UnityOpenXR` in `OpenXRLoaderBase.Initialize`, with the active build target set to Android. Not investigated further | Both scenes were saved before Play. Not reproduced |
+
+### Not yet tested
+- No Play-mode or headset run of the template or of SampleScene with the prefab, because of the crash above.

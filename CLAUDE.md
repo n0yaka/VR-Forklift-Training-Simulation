@@ -258,7 +258,7 @@ Built automatically by `ReportCardBuilder` at the end of every inspection, train
 | `00_Bootstrap` | Persistent: XR Origin rig, `SessionManager`, `IDataService`, `SceneLoader`, `AudioManager`, event channels |
 | `10_Hub` | Trainee Profile UI, module launcher, settings |
 | `20_Inspection` | Inspection depot + inspectable forklift |
-| `30_TrainingYard` | One scene; active level configured from `TrainingLevelDefinition` (spawn point, props, objectives) |
+| `3x_L<n>_<Name>` (in `Scenes/Training/`) | One scene per training level, laid out by Noy. Each is a copy of `_TrainingTemplate.unity` and holds the shared `Forklift + Player` prefab |
 | `40_Assessment_<Name>` | One scene per assessment scenario |
 
 - Bootstrap stays loaded; content scenes load **additively** with a fade.
