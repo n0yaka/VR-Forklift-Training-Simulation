@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7689514497687162017}
   - component: {fileID: 8521502511498872500}
+  - component: {fileID: 2464859932914490700}
   m_Layer: 0
   m_Name: Cone
   m_TagString: Untagged
@@ -60,6 +61,18 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 2
+--- !u!114 &2464859932914490700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6767023567063065180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bac39e385214f5b4d9314a35ef632185, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRConTrain.Training::VRConTrain.Training.TrainingCone
 --- !u!1 &8733022726568632165
 GameObject:
   m_ObjectHideFlags: 0

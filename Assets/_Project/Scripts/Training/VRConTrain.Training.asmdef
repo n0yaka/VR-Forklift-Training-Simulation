@@ -1,6 +1,10 @@
 {
     "name": "VRConTrain.Training",
     "rootNamespace": "VRConTrain.Training",
-    "references": [],
+    "references": [
+        "VRConTrain.Forklift",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro"
+    ],
     "autoReferenced": true
 }

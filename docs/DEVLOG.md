@@ -311,3 +311,46 @@ EditMode: 55/55 passed.
 ### Not yet tested
 - Pressing the back panel by touch (poke). The controllers aren't tracked without a headset, so their poke interactors are off in the Editor.
 - On the Quest 3 or through Quest Link.
+
+## 2026-12-15 — Steering module: cones-hit scoreboard (Sprint 4)
+
+### Built
+- Noy laid out the steering course: 80 cones, racks and a floating marker in `Modules.unity`.
+- A scoreboard fixed to the left controller shows "2/80 cones hit". It starts hidden; **X** on the left controller (keyboard X in the Editor) shows it, and X again hides it. Only the steering area has it.
+- `TrainingCone` (Training), on `Cone.prefab`: remembers whether the forklift touched the cone. Each cone counts once. A cone knocked by another cone, or touched on foot, doesn't count.
+- `ConeScoreboard` (Training), on the new `Prefabs/Training/Scoreboard.prefab`: counts the cones inside its own module area when the module starts, so the total follows the layout and other modules' cones are ignored.
+- New `ToggleScoreboard` action in the `Player` map of `ForkliftControls.inputactions`.
+- The 80 cones were loose in the scene, so they moved (same positions) into `Training - Steering Controls/Cones`. New cones must go there to be counted.
+- The board is Noy's clipboard model (`Prefabs/Training/Clipboard.fbx`), scaled to 0.35 in `Scoreboard.prefab` because the model is 55 × 86 cm; in the hand it is about 19 × 30 cm. The text sits on the paper. To adjust its place on the hand, move `Board` in that prefab.
+
+### Test results (Editor Play mode, Windows build target, simulated Quest controllers, no headset)
+- Hidden at the start with 0 cones hit after the cones settled. Left X showed "0/80 cones hit", left X again hid it, and right A did nothing to it. Also worked while seated. The left hand had to be switched on by the test, as it stays off without a tracked controller.
+- Forklift pushed along the first row: 3 cones touched, "3/80". Sideways into Cone (22): counted.
+- One cone thrown into another: the second one moved, neither counted.
+- An extra cone in the mast area left the total at 80; an extra one in the steering area made it 81.
+- The text is readable from the driver's seat in a rendered picture.
+- EditMode tests: 59/59 passed.
+
+### Not yet tested
+- On the Quest 3 or through Quest Link: the board's position and tilt on the real hand, and whether it blocks the view while steering.
+
+## 2026-12-15 — First Quest 3 build (Sprint 4)
+
+### Done
+- Installed Android Build Support (with OpenJDK, SDK and NDK) on the desktop PC, which could only build for Windows before.
+- Switched the project to the **Meta Quest** platform in Build Profiles. Plain Android is mainly for phones, and Android XR is for Google's headsets.
+- Turned off the Android XR feature in OpenXR's Android tab. It was on together with Meta Quest, and the Quest doesn't need it.
+- Noy built and ran the app on the Quest 3 over USB.
+
+### Problems and fixes
+| Problem | Cause | Fix |
+|---|---|---|
+| Unity didn't list the headset under Run Device, even after Refresh | USB debugging was off on the headset. Windows saw the Quest 3, but it only offered its Quest Link connection, so adb listed no devices | Turned on Developer Mode and USB debugging, then accepted this PC in the headset. adb then listed the Quest 3 |
+
+### Test results
+- Build succeeded in 5 min 21 s with 0 errors. `Builds/Training.apk` is 66 MB and holds MainMenu, SampleScene and Modules.
+- 2 warnings, both optional suggestions from Unity: Thin Link Time Optimization (a possible CPU speed-up) and full debug symbols (for readable crash reports).
+- Noy ran it on the Quest 3 and reports that it works.
+
+### Not yet recorded
+- Which features were tried in the headset, and the frame rate (the target is at least 72 fps, §6.5). The "Not yet tested" lists in earlier entries stay open until each item is checked.

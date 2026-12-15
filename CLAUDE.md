@@ -18,34 +18,45 @@
 | Methodology | Hybrid Agile–Waterfall: design is fixed; build in short sprints with a working build at the end of each |
 | Scope | **4 modules only** (§2). Noy will announce future modules — do not build ahead of them. |
 
-### Current status (10 Dec 2026)
+### Current status (15 Dec 2026)
 
 When updating, replace this section rather than adding to it. Full history and test results: `docs/DEVLOG.md`.
 
 **Works now**
-- `Assets/_Project/Scenes/MainMenu.unity` (first scene in the build): main menu and Trainee Profile (create, list, open), from Noy's Figma pictures in `Reference Pics/`. Tested in the Editor; **this version hasn't been tried in the headset**.
+- **First Quest 3 build** (15 Dec, from the desktop PC): built, installed and run by Noy, who reports it works. Noy didn't say which parts were tried, so don't treat the "Not yet tested" lists in the DEVLOG as cleared.
+- `Assets/_Project/Scenes/MainMenu.unity` (first scene in the build): main menu, Trainee Profile (create, list, open) from Noy's Figma pictures in `Reference Pics/`, and a temporary training picker.
+- `Assets/_Project/Scenes/Modules.unity`: the training modules (§6.1). The picker opens the chosen one; a panel beside the forklift goes back to the menu.
+  - **Steering Controls:** Noy's course with 80 cones. X on the left controller shows or hides the clipboard scoreboard ("2/80 cones hit").
+  - **Mast Controls:** still an empty warehouse with a forklift and player.
 - `Assets/Scenes/SampleScene.unity`: warehouse, drivable forklift with cab levers, walking/teleport, one pallet with a box. Stands in for Assessment for now.
 - EditMode tests: 59/59 passed.
 
 **Waiting on Noy**
-1. Test the menu and Trainee Profile in the headset: small text on the profile page, reach to the keyboard.
-2. Export the plain blueprint background (no buttons or text) into `Reference Pics/`. About 14% of `Blueprint.png` is guessed.
+1. Headset feedback on: small text on the profile page, reach to the keyboard, pressing the back-to-menu panel by touch, and where the clipboard sits on the hand.
+2. The real training picker design (the current one is for testing).
+3. Export the plain blueprint background (no buttons or text) into `Reference Pics/`. About 14% of `Blueprint.png` is guessed.
+4. The 12 racks and the floating marker are loose in `Modules.unity`, so they stay on during the mast module. They belong inside `Training - Steering Controls`.
 
 **Suggested next (ask Noy first)**
-1. Finish the hub: Assessment only starts with a trainee selected (§3.1), and a way back to the menu from SampleScene.
-2. Report cards and history (§4), so the profile page shows real results instead of "None yet".
+1. Steering module: a finish point and a result (§3.3 suggests finishing the course with ≤ 2 cone hits). The hit count isn't saved anywhere yet.
+2. Mast module content.
+3. Finish the hub: Assessment only starts with a trainee selected (§3.1), and a way back to the menu from SampleScene.
+4. Report cards and history (§4), so the profile page shows real results instead of "None yet".
 
-**Not built:** Training and Pre-Inspection (their menu buttons do nothing), report cards, history, delete profile, settings, real trainee photos, PIN (Noy wants it, but later).
+**Not built:** Pre-Inspection (its menu button does nothing), report cards, history, delete profile, settings, horn, real trainee photos, PIN (Noy wants it, but later).
 
 **Known problems**
 - The pallet (2 × 2 m) is too big for the racks.
 - Entering a pallet 3 cm off center pushes it away. `LoadAttachment` (§6.4) is on hold.
 - SampleScene's fog hides most of the hall beyond about 20 m; Noy hasn't decided whether to keep it.
+- The app still has the template's ID, `com.DefaultCompany.VRTemplate`. Change it before user testing: a new ID installs as a separate app, and trainees saved in the old one don't carry over.
 
 **Working notes**
 - UI look: Noy designs it in Figma, Claude builds it, Noy adjusts `Assets/_Project/Prefabs/UI/MainMenuUI.prefab` by hand. Don't regenerate that prefab.
 - No Unity MCP. Claude drives the open Editor with the `unity` command line (Unity Pipeline package). After editing a script, recompile and wait before entering Play mode, or Unity reloads mid-test and gives false errors.
-- The PC with the project in `C:\UNITY\` has no Android Build Support, so it can't build a Quest APK. Use Quest Link there.
+- Noy works on a desktop (`C:\UNITY\`) and a laptop. After changing project settings from a script, save them and check with `git status` that the file changed on disk.
+- Cones only count on the scoreboard if they are inside their module's area (`Training - Steering Controls/Cones`).
+- **Building for the Quest:** see §8.
 
 ---
 
@@ -295,7 +306,8 @@ Built automatically by `ReportCardBuilder` at the end of every inspection, train
 | Direction lever F/N/R | Grab lever on steering column | A = shift up, B = shift down |
 | Lift / lower | Grab lever 1 (pull = lift, push = lower) | Right stick Y |
 | Tilt | Grab lever 2 (pull = back, push = forward) | Hold right grip + right stick Y |
-| Horn | Press wheel centre | X |
+| Horn | Press wheel centre | Not set (X was planned, but now shows the scoreboard) |
+| Scoreboard (steering module) | — | X: show / hide on the left hand |
 | Parking brake | Pull handle | Y |
 | Ignition | Grab and turn key | Menu-free: auto-prompt in L1 |
 | Seatbelt | Grab buckle, drag to latch | Prompt button |
@@ -362,9 +374,9 @@ docs/
 | Item | Setup |
 |---|---|
 | Dev OS | Windows 11 Desktop: Unity Editor for Windows + Android Build Support (OpenJDK, SDK, NDK) |
-| Build target | Android, IL2CPP, ARM64; OpenXR enabled for Android with Meta Quest support |
+| Build target | **Meta Quest** platform in File → Build Profiles (not Android or Android XR): IL2CPP, ARM64, Vulkan. In OpenXR → Android tab, the Meta Quest feature group is on and Android XR is off |
 | Testing without headset | XRI simulator (XR Interaction Simulator / XR Device Simulator, whichever the installed XRI provides) + `KeyboardDebugInput` |
-| Testing on device | Build & Run APK to Quest 3 over USB (developer mode, adb). Quest Link play-mode testing needs Windows — use the Windows desktop for that if needed |
+| Testing on device | Build & Run APK to Quest 3 over USB (developer mode, adb). If Unity can't find the headset, its USB debugging is off: turn on Developer Mode in the Meta Horizon phone app, replug, and accept "Allow USB debugging" in the headset. APKs go in `Builds/` (not in git). Quest Link play-mode testing needs Windows — use the Windows desktop for that if needed |
 | Version control | Git + Git LFS for binaries (`.fbx .blend .png .jpg .tga .psd .exr .wav .mp3 .ogg`). Unity `.gitignore`. Commit `.meta` files. Asset serialization: Force Text |
 | 3D assets | Blender → FBX; apply transforms; 1 unit = 1 m; pivots placed at real hinge points (levers, mast stages, wheels) |
 
