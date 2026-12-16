@@ -18,7 +18,7 @@
 | Methodology | Hybrid Agile–Waterfall: design is fixed; build in short sprints with a working build at the end of each |
 | Scope | **4 modules only** (§2). Noy will announce future modules — do not build ahead of them. |
 
-### Current status (15 Dec 2026)
+### Current status (16 Dec 2026)
 
 When updating, replace this section rather than adding to it. Full history and test results: `docs/DEVLOG.md`.
 
@@ -27,7 +27,7 @@ When updating, replace this section rather than adding to it. Full history and t
 - `Assets/_Project/Scenes/MainMenu.unity` (first scene in the build): main menu, Trainee Profile (create, list, open) from Noy's Figma pictures in `Reference Pics/`, and a temporary training picker.
 - `Assets/_Project/Scenes/Modules.unity`: the training modules (§6.1). The picker opens the chosen one; a panel beside the forklift goes back to the menu.
   - **Steering Controls:** Noy's course with 80 cones. X on the left controller shows or hides the clipboard scoreboard ("2/80 cones hit").
-  - **Mast Controls:** still an empty warehouse with a forklift and player.
+  - **Mast Controls:** Noy's level: move 3 loaded pallets onto the 3 blue arrows (floor bay, rack shelf, top of a stack) without hitting the 21 cones. The same clipboard shows "0/3 pallets placed" and "0/21 cones hit". Scoring is tested in the Editor, not on the Quest.
 - `Assets/Scenes/SampleScene.unity`: warehouse, drivable forklift with cab levers, walking/teleport, one pallet with a box. Stands in for Assessment for now.
 - EditMode tests: 59/59 passed.
 
@@ -35,18 +35,17 @@ When updating, replace this section rather than adding to it. Full history and t
 1. Headset feedback on: small text on the profile page, reach to the keyboard, pressing the back-to-menu panel by touch, and where the clipboard sits on the hand.
 2. The real training picker design (the current one is for testing).
 3. Export the plain blueprint background (no buttons or text) into `Reference Pics/`. About 14% of `Blueprint.png` is guessed.
-4. The 12 racks and the floating marker are loose in `Modules.unity`, so they stay on during the mast module. They belong inside `Training - Steering Controls`.
+4. Mast level reach (measured 16 Dec): the forks lift a pallet's base to about 1.37 m, but the middle shelf is at 1.376 m and the top one at 2.64 m. `MastController._maxLift` at 1.0 instead of 0.9 clears the middle shelf with the whole load. The top shelf stays out of reach, so `Pallet (2)` needs another place.
 
 **Suggested next (ask Noy first)**
-1. Steering module: a finish point and a result (§3.3 suggests finishing the course with ≤ 2 cone hits). The hit count isn't saved anywhere yet.
-2. Mast module content.
-3. Finish the hub: Assessment only starts with a trainee selected (§3.1), and a way back to the menu from SampleScene.
-4. Report cards and history (§4), so the profile page shows real results instead of "None yet".
+1. Steering and mast modules: a finish point and a result (§3.3 suggests ≤ 2 cone hits for steering). The scores aren't saved anywhere yet.
+2. Finish the hub: Assessment only starts with a trainee selected (§3.1), and a way back to the menu from SampleScene.
+3. Report cards and history (§4), so the profile page shows real results instead of "None yet".
 
 **Not built:** Pre-Inspection (its menu button does nothing), report cards, history, delete profile, settings, horn, real trainee photos, PIN (Noy wants it, but later).
 
 **Known problems**
-- The pallet (2 × 2 m) is too big for the racks.
+- The pallet (2 × 2 m) is too big for a single `Rack`. Use `Prefabs/Warehouse/Double Rack.prefab` (two racks back to back, 1.1 on Y, 3.47 × 2.24 m) where pallets go on shelves.
 - Entering a pallet 3 cm off center pushes it away. `LoadAttachment` (§6.4) is on hold.
 - SampleScene's fog hides most of the hall beyond about 20 m; Noy hasn't decided whether to keep it.
 - The app still has the template's ID, `com.DefaultCompany.VRTemplate`. Change it before user testing: a new ID installs as a separate app, and trainees saved in the old one don't carry over.
@@ -55,7 +54,7 @@ When updating, replace this section rather than adding to it. Full history and t
 - UI look: Noy designs it in Figma, Claude builds it, Noy adjusts `Assets/_Project/Prefabs/UI/MainMenuUI.prefab` by hand. Don't regenerate that prefab.
 - No Unity MCP. Claude drives the open Editor with the `unity` command line (Unity Pipeline package). After editing a script, recompile and wait before entering Play mode, or Unity reloads mid-test and gives false errors.
 - Noy works on a desktop (`C:\UNITY\`) and a laptop. After changing project settings from a script, save them and check with `git status` that the file changed on disk.
-- Cones only count on the scoreboard if they are inside their module's area (`Training - Steering Controls/Cones`).
+- Cones, arrows and pallets only count on the scoreboard if they are inside their module's area. An arrow is a goal only if it has a `PalletTarget`; duplicate one of the mast level's arrows to add another.
 - **Building for the Quest:** see §8.
 
 ---
@@ -307,7 +306,7 @@ Built automatically by `ReportCardBuilder` at the end of every inspection, train
 | Lift / lower | Grab lever 1 (pull = lift, push = lower) | Right stick Y |
 | Tilt | Grab lever 2 (pull = back, push = forward) | Hold right grip + right stick Y |
 | Horn | Press wheel centre | Not set (X was planned, but now shows the scoreboard) |
-| Scoreboard (steering module) | — | X: show / hide on the left hand |
+| Scoreboard (steering and mast modules) | — | X: show / hide on the left hand |
 | Parking brake | Pull handle | Y |
 | Ignition | Grab and turn key | Menu-free: auto-prompt in L1 |
 | Seatbelt | Grab buckle, drag to latch | Prompt button |

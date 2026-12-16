@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 2258380404640177847}
   - component: {fileID: 1466455542318935041}
   - component: {fileID: 7685836562778511909}
+  - component: {fileID: 4664312658526632859}
   m_Layer: 0
   m_Name: Pallet
   m_TagString: Untagged
@@ -170,6 +171,18 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &4664312658526632859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 600311038699947466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7be169e1544a93a4688d8fcab5e2b589, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRConTrain.Training::VRConTrain.Training.TrainingPallet
 --- !u!1 &3869031680255238083
 GameObject:
   m_ObjectHideFlags: 0

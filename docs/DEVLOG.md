@@ -354,3 +354,35 @@ EditMode: 55/55 passed.
 
 ### Not yet recorded
 - Which features were tried in the headset, and the frame rate (the target is at least 72 fps, §6.5). The "Not yet tested" lists in earlier entries stay open until each item is checked.
+
+## 2026-12-16 — Mast level scoring (Sprint 4)
+
+### Built
+- Noy designed the mast level in `Training - Mast Controls`: move 3 pallets with boxes onto 3 blue arrows (a floor bay inside cones, the middle shelf of a rack, the top of a stack) without hitting the 21 cones.
+- `Double Rack.prefab`: two racks back to back, because the 2 × 2 m pallet doesn't fit on one.
+- The steering level's clipboard is now in the mast level too (X on the left controller). It shows "0/3 pallets placed" and "0/21 cones hit". `ConeScoreboard` was renamed `TrainingScoreboard`; it adds the pallet lines only when its module has pallet targets, so steering looks the same as before.
+- `PalletTarget` (Training), on each of the 3 arrows: filled while a pallet stands still within 0.6 m of the arrow, on the arrow's surface, with all the boxes it started with. Any loaded pallet can fill any arrow. The count goes down again if the pallet is moved or loses a box.
+- `TrainingPallet` (Training), on `Pallet.prefab`: remembers the boxes it started with.
+- `TrainingCone` now also counts a cone hit by a pallet, since a carried pallet is wider than the forklift.
+- The 12 racks and the marker of the steering level moved inside `Training - Steering Controls`, so they switch off with it.
+
+### Test results (Editor Play mode, Android build target, simulated left controller, no headset)
+- Start: clipboard hidden; X shows 0/3 and 0/21.
+- Loaded pallets placed by script on the rack, floor and stack arrows: 1/3, 2/3, 3/3. One box taken off: back to 2/3; box back on: 3/3. Pallet 3 m away from its arrow: not counted.
+- Pallet pushed into a cone: 1/21.
+- EditMode tests: 59/59 passed.
+
+Reach, with the forks taking `Pallet (1)` (4 boxes) off the middle shelf at 1.376 m. The limit was changed only during the test:
+
+| Lift limit | Result |
+|---|---|
+| 0.90 m (current), tilt 5° | Full lift raised the pallet 0 cm. Tilting got it off the shelf, but a box fell |
+| 0.95 m, tilt 2° | Raised 3.8 cm, came out with 4/4 boxes |
+| 1.00 m, no tilt | Raised 8.8 cm, came out with 4/4 boxes |
+| 1.00 m, tilt 2° | Came out, but a box fell |
+| 1.05 m, tilt 3° | Raised 13.8 cm; the load caught and the pallet stayed behind |
+
+### Open
+- The lift limit (0.90 m) and `Pallet (2)` on the top shelf (2.64 m), which no limit near this one can reach.
+- `Pallet (6)`'s upper pallet is only a mesh without colliders, so the 4 boxes on it drop 20 cm when the level starts.
+- Not tested: driving the whole mission, and anything on the Quest 3.
